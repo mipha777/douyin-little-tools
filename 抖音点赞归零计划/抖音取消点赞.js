@@ -8,7 +8,7 @@
 // 使用方法：在控制台输入 s 开始自动取消点赞和滚动
 // 使用方法：在控制台输入 q 停止自动操作
 // 使用方法：或者输入: start() / stop()
-console.log('🎵 抖音视频取消点赞脚本已加载！🎵');
+console.log('脚本已加载');
 
 // ===== 在这里设置选择器 =====
 // 默认不用管 有特殊情况需要修改
@@ -16,7 +16,7 @@ const CUSTOM_SELECTOR = '[class="SrsmYBkS R8fA8Vp7 LKVXGAkN b1kBsbLh"]';
 
 // 调试函数：显示元素信息
 function debugElement(element, index) {
-    console.log(` 已经找到点赞按钮:`);
+    console.log(`已经找到点赞按钮:`);
     
 }
 
@@ -33,7 +33,7 @@ function waitForElement(selector, timeout = 10000) {
             }
             
             if (Date.now() - startTime > timeout) {
-                console.log('⏰ 等待超时，继续执行');
+                console.log('等待超时，继续执行');
                 resolve(null);
                 return;
             }
@@ -79,15 +79,15 @@ async function hoverAndClick(element) {
         setTimeout(() => {
             try {
                 element.click();
-                console.log('✅ 取消成功！');
+                console.log('取消成功！');
                 resolve(true);
             } catch (error) {
                 try {
                     element.dispatchEvent(new Event('click', { bubbles: true }));
-                    console.log('✅ dispatchEvent 成功！');
+                    console.log('dispatchEvent 成功！');
                     resolve(true);
                 } catch (error2) {
-                    console.log('❌ 所有点击方法都失败');
+                    console.log('所有点击方法都失败');
                     resolve(false);
                 }
             }
@@ -108,7 +108,7 @@ async function unlikeVideo() {
             console.log('点击取消...');
             found = await hoverAndClick(element);
         } else {
-            console.log('⚠️ 未找到点赞按钮');
+            console.log('未找到点赞按钮');
         }
     }
     
@@ -133,7 +133,7 @@ async function unlikeVideo() {
     }
     
     if (!found) {
-        console.log('⚠️ 未找到点赞按钮');
+        console.log('未找到点赞按钮');
     }
     
     return found;
@@ -158,7 +158,7 @@ function scrollDown() {
         window.scrollBy(0, window.innerHeight);
         
     } catch (error) {
-        console.log('❌ 滚动失败');
+        console.log('滚动失败');
     }
 }
 
@@ -175,17 +175,17 @@ const ERROR_WAIT_TIME = 60000; // 新增：错误等待时间（1分钟）
 
 async function runCycle() {
     if (!isRunning) {
-        console.log('⏹️ 任务已停止。');
+        console.log('任务已停止。');
         return;
     }
 
     // 检查是否达到连续失败上限，触发熔断机制
     if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
-        console.log(`❌ 已连续失败 ${MAX_CONSECUTIVE_ERRORS} 次，将暂停运行 1 分钟...`);
+        console.log(`已连续失败 ${MAX_CONSECUTIVE_ERRORS} 次，将暂停运行1分钟...`);
         consecutiveErrors = 0; // 重置计数器，为下次恢复做准备
         timerId = setTimeout(() => {
             if (isRunning) {
-                console.log('⏰ 暂停结束，重新开始运行。');
+                console.log('暂停结束，重新开始运行。');
                 runCycle();
             }
         }, ERROR_WAIT_TIME);
@@ -193,7 +193,7 @@ async function runCycle() {
     }
 
     operationCount++;
-    console.log(` 第 ${operationCount} 次操作...`);
+    console.log(`第${operationCount}次操作...`);
 
     // 1. 取消点赞
     const success = await unlikeVideo();
@@ -201,7 +201,7 @@ async function runCycle() {
     // 2. 根据结果执行下一步
     if (success) {
         consecutiveErrors = 0; // 操作成功，重置错误计数器
-        console.log('✅ 取消成功，准备滚动...');
+        console.log('取消成功，准备滚动...');
         // 停顿2秒，等待页面响应
         setTimeout(() => {
             if (!isRunning) return; // 在等待期间可能被停止
@@ -222,10 +222,10 @@ async function runCycle() {
 // 开始
 function start() {
     if (isRunning) {
-        console.log('🚫 已在运行中...');
+        console.log('已在运行中...');
         return;
     }
-    console.log('🚀 开始自动取消点赞和滚动...');
+    console.log('开始自动取消点赞和滚动');
     isRunning = true;
     operationCount = 0; // 重置计数
     runCycle(); // 立即开始第一个循环
@@ -234,32 +234,32 @@ function start() {
 // 停止
 function stop() {
     if (!isRunning) {
-        console.log('ℹ️ 当前没有正在运行的任务。');
+        console.log('当前没有正在运行的任务。');
         return;
     }
     isRunning = false;
     if (timerId) {
         clearTimeout(timerId); // 清除等待中的下一次操作
     }
-    console.log('⏹️ 已发送停止指令，将在当前操作完成后停止。总共操作', operationCount, '次');
+    console.log('已发送停止指令，将在当前操作完成后停止。总共操作', operationCount, '次');
 }
 
 // 测试取消点赞
 function testUnlike() {
-    console.log('🧪 测试取消点赞...');
+    console.log('测试取消点赞...');
     unlikeVideo();
 }
 
 // 测试滚动
 function testScroll() {
-    console.log('🧪 测试滚动...');
+    console.log('测试滚动...');
     scrollDown();
 }
 
 // 调试选择器
 function debugSelector() {
     const elements = document.querySelectorAll(CUSTOM_SELECTOR);
-    console.log(`找到 ${elements.length} 个元素`);
+    console.log(`找到${elements.length} 个元素`);
     
     elements.forEach((element, index) => {
         debugElement(element, index);
@@ -272,7 +272,7 @@ try {
     Object.defineProperty(window, 's', {
         get: function() {
             start();
-            return '✅ 收到指令 s，脚本开始运行...';
+            return '收到指令 s，脚本开始运行...';
         },
         configurable: true // 允许再次定义
     });
@@ -280,11 +280,11 @@ try {
     Object.defineProperty(window, 'q', {
         get: function() {
             stop();
-            return '🛑 收到指令 q，脚本停止运行...';
+            return '收到指令 q，脚本停止运行...';
         },
         configurable: true // 允许再次定义
     });
-    console.log('✅ 快捷指令 s (开始) 和 q (停止) 已设置。');
+    console.log('快捷指令 s (开始) 和 q (停止) 已设置。');
 } catch (e) {
     console.error("无法创建快捷指令。", e);
 }
@@ -296,10 +296,10 @@ window.testUnlike = testUnlike;
 window.testScroll = testScroll;
 window.debugSelector = debugSelector;
 
-console.log('📝 使用方法:');
-console.log('  - 在控制台输入 s 开始自动取消点赞');
-console.log('  - 在控制台输入 q 停止自动操作');
-console.log('  - 或者输入: start() / stop()');
-console.log('  - 测试: testUnlike() / testScroll()');
-console.log('  - 调试: debugSelector()');
-console.log('🚀 在控制台输入 s 开始自动取消点赞和滚动...'); 
+console.log('使用方法:');
+console.log(' - 在控制台输入 s 开始自动取消点赞');
+console.log(' - 在控制台输入 q 停止自动操作');
+console.log(' - 或者输入: start() / stop()');
+console.log(' - 测试: testUnlike() / testScroll()');
+console.log(' - 调试: debugSelector()');
+console.log(' - 在控制台输入 s 开始自动取消点赞和滚动...');
